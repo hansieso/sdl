@@ -1,0 +1,231 @@
+"use client"
+
+import { createContext, useContext, useState, ReactNode } from "react"
+
+export type Screen =
+  | "welcome"
+  | "question-time"
+  | "question-experience"
+  | "recommendations"
+  | "project-detail"
+  | "calendar"
+  | "confirmation"
+  | "gallery"
+  | "my-progress"
+  | "training"
+  | "quiz"
+  | "quiz-results"
+  | "direct-booking"
+  | "search-results"
+
+export type Intent = "class" | "gift" | "curious" | "idea" | null
+export type TimeAvailable = "week" | "month" | "no-rush" | null
+export type Experience = "never" | "little" | "experienced" | null
+
+export interface Project {
+  id: string
+  title: string
+  time: string
+  skill: string
+  equipment: string
+  materials: string
+  cost: string
+  description: string
+  whatYouLearn: string
+  recommended?: boolean
+}
+
+export interface Booking {
+  date: string
+  time: string
+  equipment: string
+  room: string
+  project: string
+}
+
+export interface Certification {
+  name: string
+  certified: boolean
+}
+
+interface AppState {
+  screen: Screen
+  setScreen: (screen: Screen) => void
+  intent: Intent
+  setIntent: (intent: Intent) => void
+  timeAvailable: TimeAvailable
+  setTimeAvailable: (time: TimeAvailable) => void
+  experience: Experience
+  setExperience: (exp: Experience) => void
+  selectedProject: Project | null
+  setSelectedProject: (project: Project | null) => void
+  selectedTimeSlot: string | null
+  setSelectedTimeSlot: (slot: string | null) => void
+  booking: Booking | null
+  setBooking: (booking: Booking | null) => void
+  certifications: Certification[]
+  setCertifications: (certs: Certification[]) => void
+  searchQuery: string
+  setSearchQuery: (query: string) => void
+  selectedEquipment: string | null
+  setSelectedEquipment: (equipment: string | null) => void
+  quizScore: number
+  setQuizScore: (score: number) => void
+  quizQuestion: number
+  setQuizQuestion: (q: number) => void
+}
+
+const AppContext = createContext<AppState | undefined>(undefined)
+
+export const projects: Project[] = [
+  {
+    id: "cutting-board",
+    title: "Laser Engraved Cutting Board",
+    time: "45 minutes",
+    skill: "Beginner",
+    equipment: "Laser Cutter",
+    materials: "Wood board (provided)",
+    cost: "Free lab materials",
+    description: "Create a beautiful personalized cutting board with laser engraving.",
+    whatYouLearn: "Basic laser cutter operation and how to prepare design files for engraving",
+    recommended: true,
+  },
+  {
+    id: "phone-stand",
+    title: "Custom Phone Stand",
+    time: "1.5 hours",
+    skill: "Beginner",
+    equipment: "3D Printer",
+    materials: "50g filament (from your free 500g)",
+    cost: "Free",
+    description: "Design and print a custom phone stand that fits your device perfectly.",
+    whatYouLearn: "3D printing basics and simple CAD design",
+  },
+  {
+    id: "keychain",
+    title: "Laser Cut Keychain",
+    time: "30 minutes",
+    skill: "Easy",
+    equipment: "Laser Cutter",
+    materials: "Acrylic (provided)",
+    cost: "Free lab materials",
+    description: "Create a custom acrylic keychain with your own design.",
+    whatYouLearn: "Basic vector design and laser cutting techniques",
+  },
+  {
+    id: "tote-bag",
+    title: "Tote Bag",
+    time: "2 hours",
+    skill: "Beginner",
+    equipment: "Sewing Machine",
+    materials: "Canvas fabric ($5)",
+    cost: "$5 materials",
+    description: "Sew your own custom tote bag from scratch.",
+    whatYouLearn: "Basic sewing techniques and fabric handling",
+  },
+  {
+    id: "plant-pot",
+    title: "3D Printed Plant Pot",
+    time: "1 hour",
+    skill: "Easy",
+    equipment: "3D Printer",
+    materials: "75g filament",
+    cost: "Free",
+    description: "Print a decorative pot for your favorite plant.",
+    whatYouLearn: "3D printing settings and basic modeling",
+  },
+  {
+    id: "custom-mug",
+    title: "Custom Designed Mug",
+    time: "30 minutes",
+    skill: "Super easy",
+    equipment: "Vinyl Cutter",
+    materials: "Vinyl sticker (provided)",
+    cost: "Free lab materials",
+    description: "Create custom vinyl decals to personalize a mug.",
+    whatYouLearn: "Vinyl cutting and application techniques",
+  },
+  {
+    id: "sticker",
+    title: "Custom Sticker",
+    time: "15 minutes",
+    skill: "Easy",
+    equipment: "Vinyl Cutter",
+    materials: "Vinyl sheet (provided)",
+    cost: "Free lab materials",
+    description: "Design and cut your own custom stickers.",
+    whatYouLearn: "Vector design basics and vinyl cutting",
+  },
+  {
+    id: "coaster",
+    title: "Engraved Coaster",
+    time: "45 minutes",
+    skill: "Beginner",
+    equipment: "Laser Cutter",
+    materials: "Wood or cork (provided)",
+    cost: "Free lab materials",
+    description: "Create personalized coasters with laser engraving.",
+    whatYouLearn: "Engraving depth settings and material selection",
+  },
+]
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [screen, setScreen] = useState<Screen>("welcome")
+  const [intent, setIntent] = useState<Intent>(null)
+  const [timeAvailable, setTimeAvailable] = useState<TimeAvailable>(null)
+  const [experience, setExperience] = useState<Experience>(null)
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null)
+  const [booking, setBooking] = useState<Booking | null>(null)
+  const [certifications, setCertifications] = useState<Certification[]>([
+    { name: "Laser Cutter", certified: true },
+    { name: "3D Printer", certified: false },
+    { name: "Sewing Machine", certified: false },
+    { name: "Vinyl Cutter", certified: false },
+  ])
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedEquipment, setSelectedEquipment] = useState<string | null>(null)
+  const [quizScore, setQuizScore] = useState(0)
+  const [quizQuestion, setQuizQuestion] = useState(0)
+
+  return (
+    <AppContext.Provider
+      value={{
+        screen,
+        setScreen,
+        intent,
+        setIntent,
+        timeAvailable,
+        setTimeAvailable,
+        experience,
+        setExperience,
+        selectedProject,
+        setSelectedProject,
+        selectedTimeSlot,
+        setSelectedTimeSlot,
+        booking,
+        setBooking,
+        certifications,
+        setCertifications,
+        searchQuery,
+        setSearchQuery,
+        selectedEquipment,
+        setSelectedEquipment,
+        quizScore,
+        setQuizScore,
+        quizQuestion,
+        setQuizQuestion,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  )
+}
+
+export function useApp() {
+  const context = useContext(AppContext)
+  if (context === undefined) {
+    throw new Error("useApp must be used within an AppProvider")
+  }
+  return context
+}
